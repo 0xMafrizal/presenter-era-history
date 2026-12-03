@@ -29,6 +29,10 @@ Checks:
 8. Presenter Era private asset hygiene:
    - Verifies presenter-assets-private/ is git-ignored and zero owner face PNG/ZIP/anchor.json files are tracked in Git.
    - Supports PRESENTER_ASSETS_PRIVATE_DIR env var (default: presenter-assets-private/).
+9. Presenter full-body rig, neck-collar zoom check, & prop-in-hand:
+   - rig_mode must be full_body_rig (rejects head+neck cutout pasted onto headless outfit)
+   - neck_collar_zoom_check must be pass for all outfits
+   - prop_in_hand must be true for all prop beats (prop lands in presenter's hand & synced to kata_pemicu)
 
 Exit codes: 0 = PASS, 1 = FAIL, 2 = BLOCKED.
 """
@@ -114,6 +118,25 @@ CAMERA_ONLY_MOTION_MODES = {
     "zoom_only",
     "pan_only",
 }
+
+REQUIRED_RIG_MODE = "full_body_rig"
+
+FORBIDDEN_HEAD_PASTE_PATTERNS = (
+    "outfit tanpa kepala",
+    "headless outfit",
+    "headless_outfit",
+    "kepala tempel",
+    "kepala-tempel",
+    "kepala+leher ditempel",
+    "kepala_tempel",
+    "head_paste",
+    "head-paste",
+    "pasted_head",
+    "head_neck_cutout",
+    "floating_head",
+)
+
+PROP_TEXT_REGEX = re.compile(r"\b(prop|properti)\b", flags=re.IGNORECASE)
 
 
 def run_cmd(cmd: list[str], cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -597,6 +620,214 @@ def check_beat_table(beat_data: dict[str, Any], fps: float = 30.0) -> dict[str, 
     }
 
 
+def _is_non_empty_prop_val(val: Any) -> bool:
+    if isinstance(val, list):
+        return any(_is_non_empty_prop_val(v) for v in val)
+    txt = _norm(val)
+    return bool(txt) and txt not in {"-", "—", "none", "tidak ada", "kosong", "n/a", "false"}
+
+
+def _is_prop_beat(beat: dict[str, Any]) -> bool:
+    if beat.get("has_prop") is True:
+        return True
+    for key in ("prop", "prop_name", "properti"):
+        if _is_non_empty_prop_val(beat.get(key)):
+            return True
+    if "prop_in_hand" in beat and beat.get("prop_in_hand") is not None:
+        return True
+    if beat.get("has_prop") is False:
+        return False
+    combined = " ".join(
+        str(beat.get(k, "") or "") for k in ("a_roll", "b_roll", "rig_layer_motion")
+    )
+    return bool(PROP_TEXT_REGEX.search(combined))
+
+
+def check_presenter_rig(beat_data: dict[str, Any]) -> dict[str, Any]:
+    rig_cfg = (
+        beat_data.get("presenter_rig")
+        if isinstance(beat_data.get("presenter_rig"), dict)
+        else {}
+    )
+    beats = beat_data.get("beat_table") or beat_data.get("beats") or []
+    if not isinstance(beats, list):
+        beats = []
+
+    rig_mode_errors: list[str] = []
+    neck_collar_errors: list[str] = []
+    prop_in_hand_errors: list[str] = []
+
+    # 1. rig_mode must be full_body_rig (reject pasted head+neck cutout onto headless outfit)
+    top_rig_mode = _norm(rig_cfg.get("rig_mode") or beat_data.get("rig_mode"))
+    if top_rig_mode and top_rig_mode != REQUIRED_RIG_MODE:
+        rig_mode_errors.append(
+            f"episode rig_mode='{top_rig_mode}' rejected (must be '{REQUIRED_RIG_MODE}'; "
+            "pasted head-neck cutout onto headless outfit is forbidden)"
+        )
+
+    has_outfits_key = "outfits" in rig_cfg or "outfits" in beat_data
+    outfits = rig_cfg.get("outfits") if "outfits" in rig_cfg else beat_data.get("outfits")
+
+    checked_outfits = 0
+    known_outfit_ids: set[str] = set()
+
+    if has_outfits_key:
+        if not isinstance(outfits, list) or len(outfits) == 0:
+            neck_collar_errors.append(
+                "outfits list is missing or empty (neck_collar_zoom_check must be 'pass' for all outfits)"
+            )
+        else:
+            for i, outfit in enumerate(outfits):
+                if not isinstance(outfit, dict):
+                    neck_collar_errors.append(
+                        f"outfit #{i + 1}: invalid entry (expected object with neck_collar_zoom_check='pass')"
+                    )
+                    continue
+                oid = str(
+                    outfit.get("id")
+                    or outfit.get("outfit")
+                    or outfit.get("era")
+                    or f"outfit_{i + 1}"
+                ).strip()
+                oid_norm = _norm(oid)
+                known_outfit_ids.add(oid_norm)
+                checked_outfits += 1
+
+                if "rig_mode" in outfit:
+                    o_mode = _norm(outfit.get("rig_mode"))
+                    if o_mode != REQUIRED_RIG_MODE:
+                        rig_mode_errors.append(
+                            f"outfit '{oid}': rig_mode='{o_mode}' rejected (must be '{REQUIRED_RIG_MODE}')"
+                        )
+
+                zoom_status = _norm(outfit.get("neck_collar_zoom_check"))
+                if zoom_status != "pass":
+                    neck_collar_errors.append(
+                        f"outfit '{oid}': neck_collar_zoom_check='{zoom_status or 'missing'}' (must be 'pass')"
+                    )
+
+    # 2. Optional top-level neck_collar_zoom_check (dict per outfit or single status)
+    has_top_zoom = (
+        "neck_collar_zoom_check" in rig_cfg or "neck_collar_zoom_check" in beat_data
+    )
+    top_zoom = (
+        rig_cfg.get("neck_collar_zoom_check")
+        if "neck_collar_zoom_check" in rig_cfg
+        else beat_data.get("neck_collar_zoom_check")
+    )
+    if has_top_zoom:
+        if isinstance(top_zoom, dict):
+            if len(top_zoom) == 0:
+                neck_collar_errors.append(
+                    "neck_collar_zoom_check mapping is empty (must be 'pass' for all outfits)"
+                )
+            else:
+                for oid, zval in top_zoom.items():
+                    oid_norm = _norm(oid)
+                    known_outfit_ids.add(oid_norm)
+                    checked_outfits += 1
+                    z_norm = _norm(zval)
+                    if z_norm != "pass":
+                        neck_collar_errors.append(
+                            f"outfit '{oid}': neck_collar_zoom_check='{z_norm or 'missing'}' (must be 'pass')"
+                        )
+        else:
+            z_norm = _norm(top_zoom)
+            if z_norm != "pass":
+                neck_collar_errors.append(
+                    f"episode neck_collar_zoom_check='{z_norm or 'missing'}' (must be 'pass' for all outfits)"
+                )
+            elif checked_outfits == 0:
+                checked_outfits = 1
+
+    # 3. Per-beat rig_mode, outfit zoom coverage, and prop_in_hand checks
+    checked_prop_beats = 0
+    for idx, beat in enumerate(beats):
+        if not isinstance(beat, dict):
+            continue
+        bid = beat.get("beat", idx + 1)
+
+        beat_rig_mode = _norm(beat.get("rig_mode")) if "rig_mode" in beat else top_rig_mode
+        if not beat_rig_mode:
+            rig_mode_errors.append(
+                f"beat {bid}: missing rig_mode (must be '{REQUIRED_RIG_MODE}')"
+            )
+        elif beat_rig_mode != REQUIRED_RIG_MODE:
+            rig_mode_errors.append(
+                f"beat {bid}: rig_mode='{beat_rig_mode}' rejected (must be '{REQUIRED_RIG_MODE}'; "
+                "head-neck cutout pasted onto headless outfit is forbidden)"
+            )
+
+        rig_text = _norm(
+            " ".join(str(beat.get(k, "") or "") for k in ("a_roll", "rig_layer_motion"))
+        )
+        for pat in FORBIDDEN_HEAD_PASTE_PATTERNS:
+            if pat in rig_text:
+                rig_mode_errors.append(
+                    f"beat {bid}: forbidden head-paste rig pattern detected ('{pat}')"
+                )
+                break
+
+        beat_outfit = str(beat.get("outfit") or beat.get("outfit_id") or "").strip()
+        beat_outfit_norm = _norm(beat_outfit)
+        if "neck_collar_zoom_check" in beat:
+            bz = _norm(beat.get("neck_collar_zoom_check"))
+            if bz != "pass":
+                neck_collar_errors.append(
+                    f"beat {bid}: neck_collar_zoom_check='{bz or 'missing'}' (must be 'pass')"
+                )
+            else:
+                if beat_outfit_norm and beat_outfit_norm not in known_outfit_ids:
+                    known_outfit_ids.add(beat_outfit_norm)
+                    checked_outfits += 1
+                elif not beat_outfit_norm and checked_outfits == 0:
+                    checked_outfits += 1
+        elif beat_outfit_norm and known_outfit_ids and beat_outfit_norm not in known_outfit_ids:
+            neck_collar_errors.append(
+                f"beat {bid}: outfit '{beat_outfit}' is missing from neck_collar_zoom_check list"
+            )
+
+        if _is_prop_beat(beat):
+            checked_prop_beats += 1
+            if beat.get("prop_in_hand") is not True:
+                prop_in_hand_errors.append(
+                    f"beat {bid}: prop beat requires prop_in_hand=true "
+                    f"(got {beat.get('prop_in_hand')!r}; prop must land in presenter's hand, not float)"
+                )
+            if beat.get("prop_sync_trigger") is False:
+                prop_in_hand_errors.append(
+                    f"beat {bid}: prop_sync_trigger=false (prop must be synced to kata_pemicu)"
+                )
+
+    if not beats and not top_rig_mode:
+        rig_mode_errors.append(f"missing rig_mode (must be '{REQUIRED_RIG_MODE}')")
+
+    if checked_outfits == 0 and not neck_collar_errors:
+        neck_collar_errors.append(
+            "missing neck_collar_zoom_check (must be 'pass' for all outfits)"
+        )
+
+    all_errors = rig_mode_errors + neck_collar_errors + prop_in_hand_errors
+    passed = len(all_errors) == 0
+    return {
+        "status": "PASS" if passed else "FAIL",
+        "rig_mode": top_rig_mode or None,
+        "checked_outfits": checked_outfits,
+        "checked_prop_beats": checked_prop_beats,
+        "errors": {
+            "rig_mode": rig_mode_errors,
+            "neck_collar_zoom_check": neck_collar_errors,
+            "prop_in_hand": prop_in_hand_errors,
+        },
+        "reason": (
+            f"OK (rig_mode='{REQUIRED_RIG_MODE}', {checked_outfits} outfit(s) passed "
+            f"neck_collar_zoom_check, {checked_prop_beats} prop beat(s) verified prop_in_hand=true)"
+            if passed
+            else f"Failed {len(all_errors)} presenter-rig QC rule(s): " + "; ".join(all_errors[:4])
+        ),
+    }
+
+
 def check_sources_attribution(sources_list: list[dict[str, Any]]) -> dict[str, Any]:
     if not sources_list:
         return {
@@ -887,6 +1118,7 @@ def main() -> int:
                 results["stream"] = fmt
                 results["checks"]["video_proportion"] = check_video_proportion(fmt)
             results["checks"]["beat_table"] = check_beat_table(beat_payload, fps=fps)
+            results["checks"]["presenter_rig"] = check_presenter_rig(beat_payload)
 
     # Subtitle double-overlap check
     sub_path = args.subtitles or (args.beat_table if args.beat_table and args.beat_table.exists() else None)
@@ -928,6 +1160,12 @@ def main() -> int:
             "status": "SKIP",
             "reason": f"Registry file not found at {args.registry}",
         }
+
+    # Presenter rig check fallback when --episode-meta is provided without --beat-table
+    if "presenter_rig" not in results["checks"] and any(
+        k in meta_obj for k in ("presenter_rig", "rig_mode", "outfits", "neck_collar_zoom_check")
+    ):
+        results["checks"]["presenter_rig"] = check_presenter_rig(meta_obj)
 
     # Presenter privacy check
     if args.check_presenter_privacy or args.require_presenter_assets:
