@@ -7,12 +7,12 @@ description: >-
   cutout 2.5D, aturan A-roll/B-roll/C-roll, subtitle verbatim tanpa pill,
   sinkronisasi footage sumber terkunci, routing skill otomatis, dan gate QC
   otomatis.
-version: 1.0.0
+version: 1.0.1
 license: MIT
 compatibility: Claude, ChatGPT, Codex, Muse, Antigravity
 ---
 
-# Presenter Era History — Standalone Production Skill (`v1.0.0`)
+# Presenter Era History — Standalone Production Skill (`v1.0.1`)
 
 Skill ini adalah paket produksi mandiri untuk memproduksi video vertikal `1080x1920`, `30fps` bergaya **Presenter Era History** untuk channel **Geronimologi** — menelusuri evolusi satu topik melintasi berbagai era sejarah hingga masa kini, dengan **layer wajah murni pemilik channel sendiri** sebagai presenter konsisten yang berganti kostum mengikuti setiap era.
 
@@ -20,7 +20,7 @@ Skill ini adalah paket produksi mandiri untuk memproduksi video vertikal `1080x1
 > - Aset cutout wajah pemilik (PNG transparan per ekspresi, ZIP arsip wajah, dan `anchor.json`) **TIDAK PERNAH** disimpan atau di-commit ke repo `presenter-era-history` maupun repo Git lainnya.
 > - Repo ini **hanya menunjuk path aset privat lokal** (di luar pelacakan Git, sudah masuk `.gitignore`):
 >   - Path default lokal: **`presenter-assets-private/`** (berisi `presenter-assets-private/cutouts/*.png` untuk layer wajah murni + `presenter-assets-private/anchor.json` yang mencatat nama file ekspresi & koordinat `neck_pivot_px`), atau path eksternal privat yang dikonfigurasi melalui environment variable `PRESENTER_ASSETS_PRIVATE_DIR`.
-> - **Hanya muka murni** yang diambil sebagai layer kepala presenter; wajah **tidak boleh di-generate ulang** dan **tidak boleh melenceng** — outfit, torso, lengan, background, dan footage era diedit atau digenerate mengelilingi layer wajah tersebut sesuai era adegan.
+> - **Wajah anchor konsisten dari aset privat pada presenter satu badan penuh per era:** Wajah pemilik **tidak boleh di-generate ulang** dan **tidak boleh melenceng**. Presenter **wajib berupa satu badan penuh per era (`full_body_rig`)** yang mencakup torso utuh, lengan dengan pivot bahu-siku, pose tangan memegang prop, dan sambungan leher-kerah menyatu bersih (leher masuk ke kerah, ada bayangan kontak, tidak ada seam/halo). **Dilarang keras** metode kepala+leher cutout ditempel ke outfit tanpa kepala.
 > - **Bila folder/ZIP aset wajah privat tidak dapat diakses, produksi berhenti dan dilaporkan sebagai `BLOCKED`; dilarang keras memakai wajah pengganti.**
 
 > **Catatan isolasi visual:** Aturan visual dari repo kinetic (kertas, stabilo, kata raksasa) dan gaya faceless lain (`Object History Comedy`, `Cartoon Head Biography`, `Prop Explainer 2.5D` di repo terpisah `faceless-video-clone`) **tidak boleh ikut campur** ke repo ini.
@@ -31,28 +31,22 @@ Skill ini adalah paket produksi mandiri untuk memproduksi video vertikal `1080x1
 
 ### Jurus Wajib (Seluruhnya Harus Hadir dalam Episode)
 1. **Background Kosong → Cutout Presenter Meluncur Masuk (`CutoutStage` — `slide-in`):** Lokasi era sejarah tampil utuh sejenak sebagai *establishing shot* kosong, lalu cutout presenter wajah pemilik meluncur masuk dengan mulus memakai kostum era tersebut.
-2. **Blur-Rack dengan Properti Melayang Mendarat ke Target (`CameraRig` — `blur-rack` + `CutoutStage`):** Latar/depan bergeser fokus (*blur-rack*) sambil properti kunci melayang masuk, mengecil sesuai perspektif, dan mendarat pas di tangan atau target adegan.
+2. **Blur-Rack dengan Properti Melayang Mendarat ke Tangan (`CameraRig` — `blur-rack` + `CutoutStage`):** Latar/depan bergeser fokus (*blur-rack*) sambil properti kunci melayang masuk, mengecil sesuai perspektif, lalu **mendarat pas di tangan presenter** (dengan pose tangan memegang prop, bukan melayang lepas) dan **sinkron tepat pada kata pemicu**.
 3. **Counter Tahun Besar (`VfxPack` — `counter angka besar`):** Angka tahun/era bergulir tegas dengan font **Bebas Neue** warna **hitam-putih netral** saat berpindah lintas zaman.
 4. **Montage Ganti Outfit Cepat di Komposisi Sama:** Rangkaian 3–4 cut cepat berturut-turut di posisi kamera simetris yang identik sementara kostum presenter dan latar era berganti cepat (misalnya rangkaian era Nusantara/kerajaan atau dekade modern).
 
 ### Jurus Terlarang (Dilarang Muncul)
+- **Metode kepala+leher cutout ditempel ke outfit tanpa kepala** (*pasted head-neck cutout*), badan diam tanpa pivot bahu-siku, sambungan leher-kerah tidak konek/terputus, serta prop melayang lepas yang tidak mendarat di tangan presenter.
 - Wajah pengganti/wajah orang lain selain layer wajah murni pemilik dari path aset privat (`presenter-assets-private/`), atau men-generate ulang wajah pemilik.
 - Mata googly tempel & VHS rewind (*Object History Comedy*).
 - Kepala kartun 2D & nomor bab kiri atas 1–5 (*Cartoon Head Biography*).
 - Rig timbangan dua pan & alpha-mask sapuan kuas (*Prop Explainer 2.5D*).
 - Aturan visual kertas/stabilo/kata raksasa dari repo kinetic, warna teks kuning/biru/neon slop, dan subtitle ber-stabilo/background pill.
 - Zoom/swipe polos berulang tanpa kata pemicu.
-- Kepala+leher ditempel ke outfit tanpa kepala. Metode ini dilarang: kepala terlihat melayang dan tidak konek ke baju.
-
-### Rig Badan Penuh (Wajib)
-- Presenter wajib tampil sebagai satu badan penuh per era: torso, lengan pivot bahu-siku, dan pose tangan terpisah. Gerakan besar (menunjuk, menghitung, memegang prop) memakai pose lengan baru.
-- Wajah anchor konsisten dari path aset privat; badan, outfit, dan pose tangan dibangun mengelilingi wajah itu sebagai satu tubuh, bukan kepala ditempel di atas torso.
-- Sambungan leher-kerah wajib lolos cek zoom di semua outfit sebelum render: leher masuk ke kerah, ada bayangan kontak, tidak ada seam/halo.
-- Prop wajib mendarat di tangan presenter (grip terlihat) dan muncul tepat di kata pemicu ucapannya.
 
 ### Turunan Khas Gaya — A-Roll, B-Roll, C-Roll/Overlay & Pemecahan Shot Panjang
-- **Contoh A-roll yang sah:** Cutout presenter (layer wajah murni + outfit era + torso/lengan berpivot) yang meluncur masuk, melakukan *pose-swap* ekspresi/gestur tangan di kata pemicu, atau montage ganti outfit era pada komposisi sejajar.
-- **Contoh B-roll yang sah:** Footage arsip/video berlisensi lokasi & era terkait (atau properti era melayang mendarat ke tangan presenter dengan paralaks 2.5D & *contact shadow* yang melekat pada adegan).
+- **Contoh A-roll yang sah:** Presenter **satu badan penuh per era (`full_body_rig`)** (torso utuh, lengan berpivot bahu-siku, pose tangan memegang prop, wajah anchor konsisten dari aset privat, sambungan leher-kerah menyatu bersih lolos cek zoom) yang meluncur masuk, melakukan *pose-swap* ekspresi/gestur tangan di kata pemicu, atau montage ganti outfit era pada komposisi sejajar.
+- **Contoh B-roll yang sah:** Footage arsip/video berlisensi lokasi & era terkait (atau properti era melayang lalu **mendarat ke tangan presenter** dengan pose tangan memegang prop, paralaks 2.5D, & *contact shadow* yang melekat pada adegan dan sinkron kata pemicu).
 - **Contoh C-roll/overlay yang sah:** Counter tahun `Bebas Neue` hitam-putih, label era 1–2 kata, dan penanda panah/diagram ringkas — **tidak boleh** dimasukkan ke kolom B-roll pada beat table.
 - **Cara memecah shot panjang menjadi beat (`<= 3–4 detik`):** Setiap segmen kronologi `> 4 detik` wajib dipecah ke pergantian state visual nyata di kata pemicu — misalnya: (1) *establishing* lokasi era + `slide-in` presenter → (2) *pose-swap* ekspresi + properti era mendarat (`blur-rack`) → (3) klip B-roll era/tokoh bernama yang sinkron → (4) montage ganti outfit ke era berikutnya.
 
@@ -76,10 +70,10 @@ Skill ini adalah paket produksi mandiri untuk memproduksi video vertikal `1080x1
 
 | Tahap | Tool Pasangan | Input (Dependensi) | Proses & Aturan Gerak | Output (Masuk ke Tahap Berikutnya) |
 |---|---|---|---|---|
-| **1. Pengadaan Aset Era & Pose** | Sumber footage terkunci (`references/footage.md`) → Adapter image generation (hanya jika aset asli sinkron tidak ada) | Beat table + `presenter-assets-private/anchor.json` | Ambil latar/footage/properti era sinkron subjek-aksi-lokasi-era terlebih dulu; buat outfit/torso era mengelilingi layer wajah privat tanpa pernah men-generate ulang wajah. | `assets/raw/*.{png,jpg,mp4}` + catatan sumber/lisensi/prompt di `SOURCES.md` |
-| **2. Cutout Transparan** | `rembg` (CLI / Python) | `assets/raw/*.{png,jpg}` (outfit era, torso, lengan, properti) | Pisahkan subjek/outfit/properti menjadi PNG alpha transparan presisi (wajah pemilik sudah berupa PNG transparan siap pakai di `presenter-assets-private/cutouts/`). | `assets/cutouts/*.png` (PNG RGBA bersih) |
-| **3. Penyusunan Layer Rig** | `starter-remotion/src/primitives/CutoutStage.tsx` + `presenter-assets-private/anchor.json` | `presenter-assets-private/cutouts/*.png` + `assets/cutouts/*.png` | Susun rig berlapis: layer **wajah murni** (terkunci ke `neck_pivot_px` di `anchor.json`), **torso/outfit era**, **lengan**, atau pose utuh dengan pivot bahu/siku/leher yang jelas. | Konfigurasi rig episode (`rig-config.json` / komponen TSX) |
-| **4. Animasi Gerak, Kamera & Transisi** | `starter-remotion/` (**Remotion + GSAP**; opsi **HyperFrames + GSAP** bila sesuai proyek) | Rig episode + `motion-spec.json` + timestamp voice + beat table | Jalankan gerak berbasis kata pemicu: `pose-swap`, `slide`, `pop-in`, `scale`, `rotate kecil`, kamera `push`/`pan`/`pull`, `morph`, `overlay`, `hold` sampai punchline; eksplorasi lanjut: pivot kepala/lengan, `parallax`, *build-on stagger*, *mask reveal*, *blink/whip transition*, dan *punch-in* situasional (zoom/swipe berulang dilarang). | Video hasil render mentah `out/raw.mp4` (`1080x1920`, `30fps`) |
+| **1. Pengadaan Aset Era & Pose** | Sumber footage terkunci (`references/footage.md`) → Adapter image generation (hanya jika aset asli sinkron tidak ada) | Beat table + `presenter-assets-private/anchor.json` | Ambil latar/footage/properti era sinkron subjek-aksi-lokasi-era terlebih dulu; siapkan aset **presenter satu badan penuh per era** (torso utuh, lengan pivot bahu-siku, pose tangan memegang prop, wajah anchor konsisten dari aset privat tanpa men-generate ulang wajah). **Dilarang membuat outfit tanpa kepala untuk ditempeli cutout kepala+leher.** | `assets/raw/*.{png,jpg,mp4}` + catatan sumber/lisensi/prompt di `SOURCES.md` |
+| **2. Cutout Transparan** | `rembg` (CLI / Python) | `assets/raw/*.{png,jpg}` (presenter badan penuh per era, torso, lengan, tangan prop, properti) | Pisahkan subjek/bagian rig/properti menjadi PNG alpha transparan presisi sambil menjaga sambungan leher-kerah menyatu bersih (wajah anchor konsisten dari `presenter-assets-private/`). | `assets/cutouts/*.png` (PNG RGBA bersih) |
+| **3. Penyusunan Layer Rig** | `starter-remotion/src/primitives/CutoutStage.tsx` + `presenter-assets-private/anchor.json` | `presenter-assets-private/cutouts/*.png` + `assets/cutouts/*.png` | Susun **`full_body_rig` (satu badan penuh per era)**: torso utuh, lengan berpivot **bahu-siku**, pose tangan memegang prop (grip terlihat), dan wajah anchor konsisten dari aset privat. **Dilarang metode kepala+leher cutout ditempel ke outfit tanpa kepala.** **Sambungan leher-kerah wajib lolos cek zoom (`neck_collar_zoom_check: pass`) di semua outfit sebelum render.** | Konfigurasi rig episode (`rig-config.json` / komponen TSX) + bukti cek zoom leher-kerah |
+| **4. Animasi Gerak, Kamera & Transisi** | `starter-remotion/` (**Remotion + GSAP**; opsi **HyperFrames + GSAP** bila sesuai proyek) | Rig episode + `motion-spec.json` + timestamp voice + beat table | Jalankan gerak berbasis kata pemicu pada rig badan penuh: artikulasi **torso + pivot bahu-siku** (dilarang badan diam), `pose-swap`, `slide`, `pop-in`, `scale`, `rotate kecil`, kamera `push`/`pan`/`pull`, `morph`, `overlay`, `hold` sampai punchline; **prop wajib mendarat di tangan presenter (`prop_in_hand: true`) dan sinkron kata pemicu** (dilarang prop melayang lepas). | Video hasil render mentah `out/raw.mp4` (`1080x1920`, `30fps`) |
 | **5. Contact Shadow, Audio Master & QC Teknis** | `ffmpeg` / `ffprobe` + `scripts/audio_master.py` + `scripts/qc_video.py` (+ `real-sfx` / `earshot` / Openverse CC0 di `references/sumber-audio.md`) | `out/raw.mp4` + voice + BGM + SFX + beat table JSON + `SOURCES.md` + `references/registry-episode.md` | Terapkan *contact shadow* / compositing akhir bila perlu, master audio `-14 LUFS` (`TP <= -1.0 dBTP`), lalu jalankan QC otomatis lengkap (`PASS` / `FAIL` / `BLOCKED`). | `out/master.mp4` + laporan QC terukur + log pemakaian skill/tool |
 
 ---
@@ -166,10 +160,10 @@ Setiap aset yang digenerate wajib diputuskan labelnya secara otomatis sebelum pr
 - Tidak boleh dipakai mentah; setiap footage wajib masuk **contact sheet per beat dengan 1 hero utama** dan diajukan ke **`Gate ACC Footage`** sebelum render.
 - **Kolom wajib contact sheet `Gate ACC Footage` (cek sinkron per beat):** `kalimat naskah`, `kata pemicu`, `subjek visual yang tampil`, `sumber aset (asli atau generated)`, dan `status sinkron`. **Beat yang tidak sinkron tidak boleh diajukan sebagai `PASS`.**
 - Catat sumber di `SOURCES.md` (`references/footage.md`): untuk aset asli catat `link`, `lisensi`, pembedaan `author`/`uploader`/`kontributor_asli`, dan `tanggal_ambil`; untuk hasil generate catat sebagai `generated` beserta `provider` dan `prompt`-nya.
-- Lolos QC visual: sinkron subjek/aksi/lokasi/era beat, bebas teks ngaco di gambar, anatomi & proporsi benar, cutout presisi.
+- Lolos QC visual: sinkron subjek/aksi/lokasi/era beat, bebas teks ngaco di gambar, anatomi & proporsi benar, cutout presisi, **rig presenter satu badan penuh per era (`full_body_rig`: torso, lengan pivot bahu-siku, pose tangan memegang prop, wajah anchor konsisten dari aset privat)**, **sambungan leher-kerah lolos cek zoom (`neck_collar_zoom_check: pass`) di semua outfit**, serta **prop mendarat di tangan presenter (`prop_in_hand: true`) dan sinkron kata pemicu**. Segala aset/rig kepala+leher tempel ke outfit tanpa kepala **ditolak otomatis**.
 
 ### E. Gerakan Karakter, Kamera POV 2.5D & Style Lock
-- **Gerakan presenter:** jalur utama **rig cutout 2.5D** mengikuti 5 tahap pipeline di Bagian 2 sehingga wajah konsisten 100%; jalur kedua **video generation** hanya untuk shot aksi fisik berlabel `VIDEO` dan ditolak jika wajah melenceng dari cutout asli.
+- **Gerakan presenter:** jalur utama **rig cutout 2.5D badan penuh (`full_body_rig`)** mengikuti 5 tahap pipeline di Bagian 2 — presenter wajib satu badan penuh per era (torso, lengan pivot bahu-siku aktif, pose tangan memegang prop, wajah anchor konsisten 100% dari aset privat, dan sambungan leher-kerah lolos cek zoom di semua outfit). **Dilarang keras** metode kepala+leher cutout ditempel ke outfit tanpa kepala, badan diam, atau prop melayang lepas. Jalur kedua **video generation** hanya untuk shot aksi fisik berlabel `VIDEO` dan ditolak jika wajah melenceng dari cutout asli.
 - **Kamera POV 2.5D:** pisahkan gambar menjadi lapisan depan, tengah, belakang (paralaks kedalaman + napas halus + geser fokus); **mode kamera yang sama dilarang di 2 beat berturut-turut**.
 - **Transisi:** wajib mengikuti `references/transisi.md`; swipe polos dan pengulangan zoom-in/zoom-out/swipe dilarang; kombinasi transisi yang sama persis dilarang di 2 video berturut-turut.
 - **Style Lock (3 pemeriksaan sebelum render final):**
@@ -194,7 +188,8 @@ Setiap aset yang digenerate wajib diputuskan labelnya secara otomatis sebelum pr
   5. **Duplikat Registry:** **FAIL** jika kombinasi episode sama persis dengan baris di `references/registry-episode.md`.
   6. **Struktur, Fakta, & Atribusi `SOURCES`:** wajib memenuhi struktur `Hook → Bukti → Payoff Jawaban → Punchline`, audit fakta/sejarah/kostum, serta kelengkapan atribusi (`author`/`uploader`/`kontributor_asli`, link, lisensi, tanggal ambil, atau prompt `generated`).
   7. **Privasi & Keberadaan Aset Wajah Privat (`--check-presenter-privacy`, `--require-presenter-assets`):** **FAIL** jika ada PNG wajah/ZIP wajah/`anchor.json` ter-track di Git atau `presenter-assets-private/` tidak masuk `.gitignore`; **BLOCKED** jika aset wajah privat lokal belum tersedia saat hendak produksi.
-  8. **Verifikasi Tools & Routing:** semua tools wajib di `TOOLS.md` dan skill yang terpicu di `references/tool-routing.md` benar-benar terpakai (atau fallback tercatat jelas). Laporan QC otomatis terpisah dari QC visual pemilik pada gate ACC.
+  8. **Rig Badan Penuh, Cek Zoom Leher-Kerah, & Prop di Tangan (`presenter_rig`):** **FAIL** jika `rig_mode` bukan `full_body_rig` (menolak segala metode kepala+leher tempel ke outfit tanpa kepala), jika `neck_collar_zoom_check` tidak `pass` untuk **semua outfit**, atau jika beat yang memuat prop tidak memiliki `prop_in_hand: true` (prop wajib mendarat di tangan presenter dan sinkron kata pemicu).
+  9. **Verifikasi Tools & Routing:** semua tools wajib di `TOOLS.md` dan skill yang terpicu di `references/tool-routing.md` benar-benar terpakai (atau fallback tercatat jelas). Laporan QC otomatis terpisah dari QC visual pemilik pada gate ACC.
 
 ### G. Gate Khas Presenter Era History
 1. **Integritas & Privasi Layer Wajah Pemilik (`presenter-assets-private/`):**
@@ -202,8 +197,13 @@ Setiap aset yang digenerate wajib diputuskan labelnya secara otomatis sebelum pr
    - **Dilarang men-generate ulang wajah pemilik** dan **dilarang memakai wajah pengganti**; bila folder/ZIP wajah privat tidak dapat diakses, status produksi wajib **`BLOCKED`**.
    - **Dilarang keras meng-commit** PNG wajah, ZIP wajah, atau `anchor.json` berisi aset wajah ke repo Git (`presenter-assets-private/` wajib terverifikasi ter-ignore oleh `.gitignore`).
    - Shot apa pun yang wajahnya melenceng dari cutout asli **otomatis ditolak di QC**. Pemakaian wajah pemilik **hanya untuk peran presenter gaya ini** dan wajib lolos **`Gate ACC Footage` eksplisit per episode** sebelum render.
-2. **Payoff Menjawab Hook Pertanyaan:** Bila hook berbentuk pertanyaan (*"Kenapa..."*, *"Kalau..."*), naskah wajib mengandung kalimat jawaban inti secara eksplisit sebelum punchline penutup.
-3. **Akurasi Sejarah & Kostum:** Detail era, tahun, simbol, dan properti kostum wajib terverifikasi sebelum render final; teks dekoratif acak hasil generate AI di dalam latar wajib dibuang/ditolak.
+2. **Larangan Metode Kepala-Tempel & Wajib Presenter Satu Badan Penuh per Era (`full_body_rig`):**
+   - **Dilarang keras** membuat presenter dengan metode **kepala+leher cutout ditempel ke outfit tanpa kepala**, badan diam kaku, sambungan leher-kerah tidak konek, atau prop melayang di udara.
+   - Presenter **wajib satu badan penuh per era** (`rig_mode: "full_body_rig"`): terdiri dari **torso utuh**, **lengan dengan pivot bahu-siku** yang bergerak hidup, **pose tangan memegang prop**, dan **wajah anchor konsisten** dari aset privat (`presenter-assets-private/`).
+   - **Sambungan leher-kerah wajib lolos cek zoom** (`neck_collar_zoom_check: "pass"`) di **semua outfit** sebelum render; satu outfit gagal cek zoom langsung menggagalkan (`FAIL`) episode.
+   - **Prop wajib mendarat di tangan presenter** (`prop_in_hand: true` untuk semua beat prop) dan **sinkron tepat pada kata pemicu** — prop melayang tanpa dipegang tangan presenter otomatis **FAIL**.
+3. **Payoff Menjawab Hook Pertanyaan:** Bila hook berbentuk pertanyaan (*"Kenapa..."*, *"Kalau..."*), naskah wajib mengandung kalimat jawaban inti secara eksplisit sebelum punchline penutup.
+4. **Akurasi Sejarah & Kostum:** Detail era, tahun, simbol, dan properti kostum wajib terverifikasi sebelum render final; teks dekoratif acak hasil generate AI di dalam latar wajib dibuang/ditolak.
 
 ### H. Routing Skill & Tool Otomatis (`references/tool-routing.md`) & Log Laporan Episode
 - Pada setiap tahap produksi, agen wajib mengecek tabel di `references/tool-routing.md` dan memanggil skill/tool yang cocok secara otomatis (atau menjalankan fallback yang tertulis bila skill tidak tersedia).
