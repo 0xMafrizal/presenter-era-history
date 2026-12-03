@@ -42,6 +42,13 @@ Skill ini adalah paket produksi mandiri untuk memproduksi video vertikal `1080x1
 - Rig timbangan dua pan & alpha-mask sapuan kuas (*Prop Explainer 2.5D*).
 - Aturan visual kertas/stabilo/kata raksasa dari repo kinetic, warna teks kuning/biru/neon slop, dan subtitle ber-stabilo/background pill.
 - Zoom/swipe polos berulang tanpa kata pemicu.
+- Kepala+leher ditempel ke outfit tanpa kepala. Metode ini dilarang: kepala terlihat melayang dan tidak konek ke baju.
+
+### Rig Badan Penuh (Wajib)
+- Presenter wajib tampil sebagai satu badan penuh per era: torso, lengan pivot bahu-siku, dan pose tangan terpisah. Gerakan besar (menunjuk, menghitung, memegang prop) memakai pose lengan baru.
+- Wajah anchor konsisten dari path aset privat; badan, outfit, dan pose tangan dibangun mengelilingi wajah itu sebagai satu tubuh, bukan kepala ditempel di atas torso.
+- Sambungan leher-kerah wajib lolos cek zoom di semua outfit sebelum render: leher masuk ke kerah, ada bayangan kontak, tidak ada seam/halo.
+- Prop wajib mendarat di tangan presenter (grip terlihat) dan muncul tepat di kata pemicu ucapannya.
 
 ### Turunan Khas Gaya — A-Roll, B-Roll, C-Roll/Overlay & Pemecahan Shot Panjang
 - **Contoh A-roll yang sah:** Cutout presenter (layer wajah murni + outfit era + torso/lengan berpivot) yang meluncur masuk, melakukan *pose-swap* ekspresi/gestur tangan di kata pemicu, atau montage ganti outfit era pada komposisi sejajar.
