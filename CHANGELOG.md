@@ -2,6 +2,15 @@
 
 Semua perubahan pada repo mandiri `presenter-era-history` (aturan, Lembar DNA Style Lock, pipeline cutout 2.5D, primitives, dan script QC) dicatat di sini. Perubahan pada Lembar DNA gaya wajib mendapat ACC pemilik.
 
+## [1.0.1] - 2026-12-03
+
+### Changed
+- **Larangan Mutlak Rig Kepala-Tempel & Wajib Rig Badan Penuh (`SKILL.md`):** Melarang eksplisit metode kepala+leher cutout ditempel ke outfit tanpa kepala, badan diam tanpa artikulasi, sambungan leher-kerah tidak konek, dan prop melayang. Mewajibkan presenter satu badan penuh per era (`full_body_rig`: torso utuh, lengan pivot bahu-siku, pose tangan memegang prop, wajah anchor konsisten dari aset privat), cek zoom sambungan leher-kerah (`neck_collar_zoom_check: pass`) di semua outfit sebelum render, serta prop mendarat di tangan presenter (`prop_in_hand: true`) dan sinkron kata pemicu.
+- **Syarat `Gate ACC Footage` Rig Badan Penuh (`references/footage.md`):** Menambahkan Bagian 5 berisi aturan wajib rig badan penuh per era (`full_body_rig`), cek zoom sambungan leher-kerah per outfit (`neck_collar_zoom_check: pass`), prop di tangan sinkron kata pemicu (`prop_in_hand: true`), dan tabel verifikasi contact sheet `Gate ACC Footage`.
+
+### Added
+- **Gate QC Rig Presenter Otomatis (`scripts/qc_video.py`, `scripts/test_qc_video.py`):** Menambahkan pemeriksaan `check_presenter_rig` (`presenter_rig`) yang otomatis menolak (`FAIL`) jika `rig_mode` bukan `full_body_rig` (termasuk pola kepala+leher tempel), jika ada outfit yang `neck_collar_zoom_check` bukan `pass`, atau jika beat prop tidak memiliki `prop_in_hand: true`; dilengkapi cakupan uji baru (Test 5A/5B/5C) pada `scripts/test_qc_video.py`.
+
 ## [1.0.0] - 2026-12-02
 
 ### Added
