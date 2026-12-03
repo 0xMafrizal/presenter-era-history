@@ -1,0 +1,100 @@
+{
+  "pilot_status": "WAITING_OWNER_ANCHOR_SHEET",
+  "blocked_reason": "Menunggu path aset wajah privat lokal presenter-assets-private/ (cutouts/*.png + anchor.json) tersedia atas instruksi pemilik. Dilarang memakai wajah pengganti.",
+  "private_face_assets_path": "presenter-assets-private/",
+  "style": "presenter-era-history",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "episode_meta": {
+    "gaya": "Presenter Era History",
+    "topik": "Sejarah Uang dari Garam Sampai Scan QR",
+    "hook yang dipakai": "Kalau tiba-tiba semua uang kertas hilang besok manusia bakal bayar kopi pakai apa",
+    "urutan shot": "Shot1SlideInHook -> Shot2BlurRackGaram -> Shot3MontageOutfitKoin -> Shot4KomediUangKertas -> Shot5PayoffDigitalQR -> Shot6PunchlineSaldo",
+    "gerakan kamera": "push -> blur-rack -> punch-in -> micro-shake -> pov-2.5d -> pull",
+    "efek visual": "SlideInCutout + BigCounter + EraOutfitMontage + SparkleCluster + MagnifyingGlass",
+    "kombinasi transisi": "flash -> whip-pan -> zoom-blur -> flash -> zoom-blur",
+    "identitas aset footage": "PENDING_PRIVATE_FACE_ASSETS_PATH + 4_era_backgrounds",
+    "footage utama": "Cutout presenter wajah pemilik dari presenter-assets-private/ + properti era (garam, koin, nota kertas, QR)",
+    "backsound": "Mixkit Cinematic Time Travel Groove (royalty-free Mixkit License)"
+  },
+  "beats": [
+    {
+      "beat": 0,
+      "label": "Hook Pertanyaan + Slide-In Presenter",
+      "start_frame": 0,
+      "end_frame": 115,
+      "camera_mode": "push",
+      "transition_out": "flash",
+      "footage_type": "IMAGE",
+      "action": "Background kafe kosong -> cutout presenter wajah pemilik (dari presenter-assets-private/) meluncur masuk dari bawah memegang gelas kopi"
+    },
+    {
+      "beat": 1,
+      "label": "Era Barter Garam + Blur-Rack Prop",
+      "start_frame": 115,
+      "end_frame": 230,
+      "camera_mode": "blur-rack",
+      "transition_out": "whip-pan",
+      "footage_type": "IMAGE",
+      "action": "Properti balok garam melayang di foreground lalu mengecil mendarat ke tangan presenter + BigCounter 100 SM hitam-putih"
+    },
+    {
+      "beat": 2,
+      "label": "Montage Ganti Outfit Era Koin",
+      "start_frame": 230,
+      "end_frame": 345,
+      "camera_mode": "punch-in",
+      "transition_out": "zoom-blur",
+      "footage_type": "IMAGE",
+      "action": "Montage ganti outfit cepat (Romawi -> Pedagang Nusantara) pada posisi wajah & komposisi sejajar + BigCounter 600 SM hitam-putih"
+    },
+    {
+      "beat": 3,
+      "label": "Beat Komedi Kantong Koin -> Uang Kertas",
+      "start_frame": 345,
+      "end_frame": 460,
+      "camera_mode": "micro-shake",
+      "transition_out": "flash",
+      "footage_type": "IMAGE",
+      "action": "Presenter menenteng kantong koin berat lalu pose-swap lega memegang nota Jiaozi + BigCounter 1024 M hitam-putih"
+    },
+    {
+      "beat": 4,
+      "label": "Payoff Jawaban Hook (Digital & QR)",
+      "start_frame": 460,
+      "end_frame": 575,
+      "camera_mode": "pov-2.5d",
+      "transition_out": "zoom-blur",
+      "footage_type": "IMAGE",
+      "action": "Jawaban langsung hook: manusia beralih ke kepercayaan digital & scan QR di layar HP + SparkleCluster"
+    },
+    {
+      "beat": 5,
+      "label": "Punchline Saldo Akhir Bulan",
+      "start_frame": 575,
+      "end_frame": 690,
+      "camera_mode": "pull",
+      "transition_out": "none",
+      "footage_type": "IMAGE",
+      "action": "Presenter pose deadpan melirik layar saldo tipis + properti kopi muncul lagi"
+    }
+  ],
+  "subtitles": [
+    { "text": "kalau uang kertas", "startFrame": 0, "endFrame": 36 },
+    { "text": "hilang besok kamu", "startFrame": 38, "endFrame": 74 },
+    { "text": "bayar pakai apa", "startFrame": 76, "endFrame": 111 },
+    { "text": "ribuan tahun lalu", "startFrame": 117, "endFrame": 170 },
+    { "text": "gaji dibayar garam", "startFrame": 172, "endFrame": 226 },
+    { "text": "lalu masuk era", "startFrame": 232, "endFrame": 286 },
+    { "text": "koin logam kerajaan", "startFrame": 288, "endFrame": 341 },
+    { "text": "bawa koin berat", "startFrame": 347, "endFrame": 400 },
+    { "text": "lahirlah uang kertas", "startFrame": 402, "endFrame": 456 },
+    { "text": "jawabannya kita pakai", "startFrame": 462, "endFrame": 516 },
+    { "text": "kepercayaan digital qr", "startFrame": 518, "endFrame": 571 },
+    { "text": "cuma saldo tetap", "startFrame": 577, "endFrame": 632 },
+    { "text": "habis akhir bulan", "startFrame": 634, "endFrame": 686 }
+  ]
+}

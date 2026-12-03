@@ -1,0 +1,25 @@
+{
+  "name": "presenter-era-history-starter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ready-to-use Remotion 4 + GSAP 3 starter project with 2.5D cutout primitives for presenter-era-history.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts SamplePilot out/sample-pilot.mp4",
+    "render:cover": "remotion still src/index.ts SampleCover out/sample-cover.png",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.234",
+    "@remotion/google-fonts": "^4.0.234",
+    "@remotion/renderer": "^4.0.234",
+    "gsap": "^3.12.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.234"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "typescript": "^5.6.3"
+  }
+}

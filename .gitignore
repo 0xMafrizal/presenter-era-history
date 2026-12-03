@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+starter-remotion/node_modules/
+__pycache__/
+*.pyc
+.venv/
+
+# Rendered master videos & heavy media (never commit masters to repo!)
+out/
+starter-remotion/out/
+dist/
+build/
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.aac
+*.flac
+
+# Local secrets & environment variables (never commit API keys!)
+.env
+.env.*
+!.env.example
+
+# OS & editor caches
+.DS_Store
+Thumbs.db
+.remotion/
+.cache/
+
+# Private owner face cutouts, archives, & local anchor sheet (NEVER commit!)
+presenter-assets-private/
+*presenter-ekspresi-cutouts*
+*.zip
