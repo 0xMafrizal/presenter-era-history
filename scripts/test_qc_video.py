@@ -7,6 +7,9 @@ Verification test suite for Kolom 4 mandatory QC tests:
           and -14 LUFS 1080x1920 30fps video) -> PASS QC
   Test 3: Beat table has zero empty B-roll columns (valid table PASS; empty B-roll FAIL;
           B-roll filled with standalone C-roll/overlay FAIL)
+  Test 4: Missing local private face assets -> BLOCKED (exit 2)
+  Test 5: Presenter full-body rig gate (head-paste rig_mode FAIL; outfit neck_collar_zoom_check != pass FAIL;
+          prop beat with prop_in_hand != True FAIL)
 """
 
 from __future__ import annotations
@@ -116,11 +119,20 @@ def build_valid_sources() -> list[dict]:
 def build_valid_beats() -> dict:
     return {
         "format": {"width": 1080, "height": 1920, "fps": 30},
+        "presenter_rig": {
+            "rig_mode": "full_body_rig",
+            "outfits": [
+                {"id": "romawi_kuno", "neck_collar_zoom_check": "pass"},
+                {"id": "nusantara_klasik", "neck_collar_zoom_check": "pass"},
+                {"id": "modern_kafe", "neck_collar_zoom_check": "pass"},
+            ],
+        },
         "beat_table": [
             {
                 "beat": 1,
                 "start_frame": 0,
                 "end_frame": 90,  # 3.0s (within 2.5-4.0s)
+                "outfit": "romawi_kuno",
                 "kalimat_naskah": "dulu tentara romawi pernah dibayar pakai jatah garam",
                 "kata_pemicu": "garam",
                 "a_roll": "Cutout presenter slide-in di pasar Romawi kuno memegang kantong garam",
@@ -129,7 +141,10 @@ def build_valid_beats() -> dict:
                 "aset": "ft_01",
                 "sumber": "Wikimedia Commons",
                 "footage_type": "IMAGE",
-                "rig_layer_motion": "slide-in torso + pivot lengan + pose-swap ekspresi penasaran",
+                "rig_layer_motion": "slide-in torso + pivot bahu-siku + pose tangan memegang kantong garam + pose-swap ekspresi penasaran",
+                "has_prop": True,
+                "prop": "kantong garam",
+                "prop_in_hand": True,
                 "motion_source": "rig_and_layer_state_change",
                 "meaningful_visual_change": True,
                 "b_roll_attached_to_footage": True,
@@ -140,6 +155,7 @@ def build_valid_beats() -> dict:
                 "beat": 2,
                 "start_frame": 90,
                 "end_frame": 180,  # 3.0s (within 2.5-4.0s)
+                "outfit": "nusantara_klasik",
                 "kalimat_naskah": "lalu pedagang mulai beralih ke koin perak kerajaan",
                 "kata_pemicu": "koin perak",
                 "a_roll": "Montage ganti outfit era Nusantara pada posisi presenter sejajar",
@@ -148,7 +164,10 @@ def build_valid_beats() -> dict:
                 "aset": "gen_01",
                 "sumber": "generated",
                 "footage_type": "IMAGE",
-                "rig_layer_motion": "pose-swap outfit + pivot kepala + prop coin drop layer",
+                "rig_layer_motion": "pose-swap outfit full-body + pivot bahu-siku + prop coin mendarat di tangan",
+                "has_prop": True,
+                "prop": "koin perak",
+                "prop_in_hand": True,
                 "motion_source": "rig_and_layer_state_change",
                 "meaningful_visual_change": True,
                 "b_roll_attached_to_footage": True,
@@ -159,6 +178,7 @@ def build_valid_beats() -> dict:
                 "beat": 3,
                 "start_frame": 180,
                 "end_frame": 270,  # 3.0s (within 2.5-4.0s)
+                "outfit": "modern_kafe",
                 "kalimat_naskah": "sekarang kita bayar kopi cukup scan kode di layar",
                 "kata_pemicu": "scan kode",
                 "a_roll": "Presenter era modern melakukan gestur scan HP + ekspresi lega-puas",
@@ -167,6 +187,9 @@ def build_valid_beats() -> dict:
                 "aset": "ft_01",
                 "sumber": "Pexels",
                 "footage_type": "VIDEO",
+                "has_prop": True,
+                "prop": "HP layar QR",
+                "prop_in_hand": True,
                 "motion_source": "video_action_and_rig",
                 "meaningful_visual_change": True,
                 "b_roll_attached_to_footage": True,
@@ -231,6 +254,7 @@ def main() -> int:
         rc2, rep2 = run_qc(test_mp4, f2, r2)
         assert rc2 == 0 and rep2["overall"] == "PASS", f"Test 2 expected PASS, got {rep2}"
         assert rep2["checks"]["beat_table"]["max_visual_state_sec"] <= 4.0
+        assert rep2["checks"]["presenter_rig"]["status"] == "PASS"
         assert rep2["checks"]["presenter_privacy"]["status"] == "PASS"
         print(
             f"[TEST 2 PASS] Meaningful 2.5–4.0s synced beats PASSED all QC gates "
@@ -269,7 +293,46 @@ def main() -> int:
         assert rep4["checks"]["presenter_privacy"]["status"] == "BLOCKED"
         print("[TEST 4 PASS] Missing local private face assets caught as BLOCKED (exit 2), zero face assets in repo.")
 
-    print("\nALL 4 MANDATORY PRESENTER-ERA-HISTORY QC TESTS PASSED.")
+        # TEST 5A: Head-paste rig_mode (non full_body_rig) -> MUST FAIL QC!
+        head_paste_data = build_valid_beats()
+        head_paste_data["presenter_rig"]["rig_mode"] = "head_neck_cutout"
+        f5a = tmp_dir / "test5a_head_paste.json"
+        r5a = tmp_dir / "report5a.json"
+        f5a.write_text(json.dumps(head_paste_data, indent=2), encoding="utf-8")
+        rc5a, rep5a = run_qc(test_mp4, f5a, r5a)
+        assert rc5a == 1 and rep5a["overall"] == "FAIL", f"Test 5A expected FAIL, got {rep5a['overall']}"
+        assert rep5a["checks"]["presenter_rig"]["errors"]["rig_mode"], "Test 5A must flag non-full_body_rig mode"
+
+        # TEST 5B: One outfit fails neck_collar_zoom_check -> MUST FAIL QC!
+        neck_fail_data = build_valid_beats()
+        neck_fail_data["presenter_rig"]["outfits"][1]["neck_collar_zoom_check"] = "fail"
+        f5b = tmp_dir / "test5b_neck_zoom_fail.json"
+        r5b = tmp_dir / "report5b.json"
+        f5b.write_text(json.dumps(neck_fail_data, indent=2), encoding="utf-8")
+        rc5b, rep5b = run_qc(test_mp4, f5b, r5b)
+        assert rc5b == 1 and rep5b["overall"] == "FAIL", f"Test 5B expected FAIL, got {rep5b['overall']}"
+        assert rep5b["checks"]["presenter_rig"]["errors"]["neck_collar_zoom_check"], (
+            "Test 5B must flag outfit failing neck_collar_zoom_check"
+        )
+
+        # TEST 5C: Prop beat with prop_in_hand=False (floating prop) -> MUST FAIL QC!
+        prop_float_data = build_valid_beats()
+        prop_float_data["beat_table"][0]["prop_in_hand"] = False
+        f5c = tmp_dir / "test5c_prop_floating.json"
+        r5c = tmp_dir / "report5c.json"
+        f5c.write_text(json.dumps(prop_float_data, indent=2), encoding="utf-8")
+        rc5c, rep5c = run_qc(test_mp4, f5c, r5c)
+        assert rc5c == 1 and rep5c["overall"] == "FAIL", f"Test 5C expected FAIL, got {rep5c['overall']}"
+        assert rep5c["checks"]["presenter_rig"]["errors"]["prop_in_hand"], (
+            "Test 5C must flag prop beat where prop_in_hand is not True"
+        )
+
+        print(
+            "[TEST 5 PASS] Head-paste rig_mode, failed neck_collar_zoom_check, and floating prop "
+            "(prop_in_hand=False) all caught as FAIL."
+        )
+
+    print("\nALL 5 MANDATORY PRESENTER-ERA-HISTORY QC TESTS PASSED.")
     return 0
 
 
