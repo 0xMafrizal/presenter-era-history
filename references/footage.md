@@ -24,7 +24,7 @@ Hanya sumber berikut yang diizinkan untuk aset footage asli:
 ## 2. Urutan Pengadaan & Validasi Sinkronisasi
 
 1. **Cari footage asli berlisensi yang sinkron dulu** dari daftar terkunci di atas (harus menampilkan subjek, aksi, lokasi, dan era yang tepat sesuai kata pemicu kalimat naskah).
-2. **Jika footage asli yang sinkron tidak ditemukan**, barulah **generate** image/video yang persis mengikuti subjek, aksi, lokasi, dan era naskah (mengelilingi layer wajah privat di `presenter-assets-private/` tanpa pernah men-generate ulang wajah pemilik), lalu catat sebagai `generated` beserta `prompt` lengkapnya di `SOURCES.md`.
+2. **Jika footage asli yang sinkron tidak ditemukan**, barulah **generate** image/video yang persis mengikuti subjek, aksi, lokasi, dan era naskah (untuk aset presenter wajib berupa **satu badan penuh per era** dengan wajah anchor konsisten dari `presenter-assets-private/` tanpa pernah men-generate ulang wajah pemilik — **dilarang membuat outfit tanpa kepala untuk ditempeli cutout kepala+leher**), lalu catat sebagai `generated` beserta `prompt` lengkapnya di `SOURCES.md`.
 3. **Label generate wajib satu per aset:**
    - `IMAGE`: pose/diam yang **wajib terbukti digerakkan rig/layer** (bukan sekadar zoom kamera).
    - `VIDEO`: hanya untuk gerakan kontinu atau aksi fisik yang tidak efektif dicapai rig cutout; wajib lolos QC kesesuaian wajah terhadap cutout asli di `presenter-assets-private/`.
@@ -63,3 +63,31 @@ Banyak arsip (terutama **Wikimedia Commons**) menampilkan nama **uploader** yang
 | ID Aset | Jenis (`SFX`/`BGM`) | Sumber / Tool | Title | Creator / Author | License | License URL | Foreign Landing URL / File | Tanggal Ambil |
 |---|---|---|---|---|---|---|---|---|
 | `sfx_01` | `SFX` | Openverse CC0 | `Deep Whoosh #1` | `Kinoton` | `cc0` | `https://creativecommons.org/publicdomain/zero/1.0/` | `https://freesound.org/people/Kinoton/sounds/351256` | `YYYY-MM-DD` |
+
+---
+
+## 5. Syarat Wajib `Gate ACC Footage` — Rig Badan Penuh, Cek Zoom Leher-Kerah per Outfit, & Prop di Tangan
+
+Selain verifikasi sinkronisasi footage dan atribusi `SOURCES.md`, setiap episode **wajib** lolos tiga syarat rig presenter berikut pada contact sheet **`Gate ACC Footage`** sebelum render diizinkan:
+
+1. **Rig Badan Penuh per Era (`rig_mode: "full_body_rig"` — Larangan Mutlak Kepala-Tempel):**
+   - **Dilarang keras** metode kepala+leher cutout ditempel ke outfit tanpa kepala, badan diam tanpa artikulasi, atau sambungan leher-kerah terputus.
+   - Setiap outfit/era presenter wajib berupa **satu badan penuh per era (`full_body_rig`)** yang memiliki:
+     - **Torso utuh** sesuai era,
+     - **Lengan dengan pivot bahu-siku** yang siap dianimasikan,
+     - **Pose tangan memegang prop** untuk beat yang membawa prop, dan
+     - **Wajah anchor konsisten** dari aset privat (`presenter-assets-private/`).
+2. **Cek Zoom Sambungan Leher-Kerah per Outfit (`neck_collar_zoom_check: "pass"`):**
+   - **Semua outfit** yang muncul dalam episode wajib menyertakan bukti **cek zoom area sambungan leher-kerah** di contact sheet `Gate ACC Footage` sebelum render.
+   - Sambungan leher dan kerah wajib konek dan menyatu alami (tanpa celah transparan, garis potong mengambang, misalignment leher-bahu, atau lompatan warna/pencahayaan ekstrem).
+   - Bila **satu outfit saja** gagal cek zoom (`fail` atau belum dicek), **`Gate ACC Footage` otomatis ditolak (`FAIL`)** dan render dilarang berjalan.
+3. **Prop Wajib di Tangan Presenter & Sinkron Kata Pemicu (`prop_in_hand: true`):**
+   - Pada setiap beat yang memunculkan properti, prop **wajib mendarat dan dipegang di tangan presenter** (`prop_in_hand: true`, bukan melayang lepas di udara) dengan pose tangan memegang prop dan *contact shadow* yang wajar, serta **sinkron tepat pada kata pemicu**.
+
+### Tabel Verifikasi Rig & Outfit Wajib pada Contact Sheet `Gate ACC Footage`
+
+| ID Outfit / Era | Beat | `rig_mode` (Wajib `full_body_rig`) | Komponen Rig (Torso, Pivot Bahu-Siku, Pose Tangan Prop, Wajah Anchor) | `neck_collar_zoom_check` (Wajib `pass`) | Beat Prop & `prop_in_hand` (`true` / `N/A`) | Sinkron Kata Pemicu | Status ACC |
+|---|---|---|---|---|---|---|---|
+| `outfit_01` (Romawi Kuno) | Beat 1 | `full_body_rig` | Torso tunik utuh + pivot bahu-siku + tangan genggam kantong garam + wajah anchor privat | `pass` | Kantong garam — `prop_in_hand: true` | Ya (`garam`) | `PASS` |
+
+> **Keterhubungan dengan QC Otomatis (`scripts/qc_video.py`):** Metadata `rig_mode: "full_body_rig"`, `neck_collar_zoom_check: "pass"` untuk semua outfit, dan `prop_in_hand: true` pada seluruh beat prop wajib tercatat di JSON beat-table/spec episode; pelanggaran salah satu field ini otomatis menghasilkan status **`FAIL`** di `scripts/qc_video.py`.
